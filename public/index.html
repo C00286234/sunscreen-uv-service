@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SunSense UV</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero" aria-labelledby="app-title">
+        <div class="hero-copy">
+          <p class="eyebrow">SunSense UV</p>
+          <h1 id="app-title">Sunscreen timing, based on the UV index.</h1>
+          <p class="summary">Check local UV conditions, set your personal alert threshold, and get a clear recommendation before you head outside.</p>
+        </div>
+        <div class="sun-disc" aria-hidden="true">
+          <span></span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="UV sunscreen checker">
+        <form class="controls" id="uv-form">
+          <label>
+            <span>Latitude</span>
+            <input id="latitude" name="latitude" type="number" min="-90" max="90" step="0.0001" required>
+          </label>
+          <label>
+            <span>Longitude</span>
+            <input id="longitude" name="longitude" type="number" min="-180" max="180" step="0.0001" required>
+          </label>
+          <label>
+            <span>Alert threshold</span>
+            <input id="threshold" name="threshold" type="range" min="0" max="12" step="0.5">
+            <output id="threshold-output" for="threshold">3.0</output>
+          </label>
+          <button class="primary-button" type="submit">Check UV now</button>
+        </form>
+
+        <section class="reading-panel" aria-live="polite">
+          <div class="meter" id="meter">
+            <div class="meter-value" id="uv-value">--</div>
+            <div class="meter-label">Current UV index</div>
+          </div>
+          <div class="recommendation">
+            <p class="status-pill" id="status-pill">Ready</p>
+            <h2 id="recommendation-title">Set your location and check the UV index.</h2>
+            <p id="recommendation-message">The app will tell you when sunscreen is recommended and why it matters.</p>
+            <dl class="meta-grid">
+              <div>
+                <dt>Threshold</dt>
+                <dd id="meta-threshold">--</dd>
+              </div>
+              <div>
+                <dt>Forecast hour</dt>
+                <dd id="meta-time">--</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

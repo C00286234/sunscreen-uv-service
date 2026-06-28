@@ -1,0 +1,13 @@
+{
+  "name": "sunscreen-uv-service",
+  "version": "1.0.0",
+  "description": "A small service that reminds users to wear sunscreen when the UV index is above a configured threshold.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
