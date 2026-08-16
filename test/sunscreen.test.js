@@ -5,6 +5,7 @@ import {
   buildSafeUvMessage,
   checkOptionsFromSearchParams,
   currentUvFromForecast,
+  sendNotification,
   shouldNotify,
   validateCheckOptions,
   validateConfig
@@ -93,3 +94,37 @@ test("buildSafeUvMessage explains below-threshold readings", () => {
   assert.match(message, /below your sunscreen alert threshold/);
   assert.match(message, /long outdoor exposure/);
 });
+
+test("sendNotification publishes a phone-friendly ntfy message", async () => {
+  let request;
+  const fetchImpl = async (url, options) => {
+    request = { url, options };
+    return { ok: true, status: 200 };
+  };
+
+  const result = await sendNotification({
+    type: "sunscreen_uv_alert",
+    uvIndex: 5,
+    threshold: 3,
+    forecastTime: "2026-06-28T12:00",
+    message: "Use sunscreen now."
+  }, {
+    ntfyTopic: "private-sunscreen-topic",
+    ntfyServer: "https://ntfy.sh/",
+    ntfyToken: "secret-token",
+    webhookUrl: ""
+  }, fetchImpl);
+
+  assert.equal(request.url, "https://ntfy.sh/");
+  assert.equal(request.options.method, "POST");
+  assert.equal(request.options.headers.authorization, "Bearer secret-token");
+  assert.deepEqual(JSON.parse(request.options.body), {
+    topic: "private-sunscreen-topic",
+    title: "Sunscreen reminder",
+    message: "Use sunscreen now.",
+    priority: 4,
+    tags: ["sunny"]
+  });
+  assert.deepEqual(result.deliveredTo, ["console", "ntfy"]);
+});
+
