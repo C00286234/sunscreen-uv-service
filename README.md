@@ -31,6 +31,9 @@ LATITUDE=37.7749
 LONGITUDE=-122.4194
 UV_THRESHOLD=3
 CHECK_INTERVAL_MINUTES=60
+NTFY_TOPIC=
+NTFY_SERVER=https://ntfy.sh/
+NTFY_TOKEN=
 WEBHOOK_URL=
 ```
 
@@ -58,7 +61,19 @@ curl "http://localhost:8787/api/check?latitude=37.7749&longitude=-122.4194&thres
 
 ## Notifications
 
-Every alert is written to the service logs. If `WEBHOOK_URL` is set, the service also sends a JSON payload:
+Every alert is written to the service logs.
+
+### Phone alerts with ntfy
+
+1. Install the ntfy app on your Android phone or iPhone.
+2. Choose a long, private topic name and subscribe to it in the app.
+3. Set `NTFY_TOPIC` to that exact topic name.
+4. Leave `NTFY_SERVER=https://ntfy.sh/`, or change it if you use a self-hosted ntfy server.
+5. Restart the service.
+
+`NTFY_TOKEN` is optional and is only needed when your ntfy server requires authentication. When the UV index reaches the configured threshold, the service publishes a high-priority notification titled **Sunscreen reminder**.
+
+If `WEBHOOK_URL` is set, the service also sends a JSON payload:
 
 ```json
 {
@@ -84,3 +99,4 @@ Or, with the bundled Node runtime:
 /Users/folosiye./.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test
 ```
 # sunscreen-uv-service
+
