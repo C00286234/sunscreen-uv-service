@@ -8,7 +8,10 @@ export function readConfig(env = process.env) {
     longitude: Number(env.LONGITUDE || -122.4194),
     threshold: Number(env.UV_THRESHOLD || 3),
     checkIntervalMinutes: Number(env.CHECK_INTERVAL_MINUTES || 60),
-    webhookUrl: env.WEBHOOK_URL || ""
+    webhookUrl: env.WEBHOOK_URL || "",
+    ntfyTopic: env.NTFY_TOPIC || "",
+    ntfyServer: env.NTFY_SERVER || "https://ntfy.sh/",
+    ntfyToken: env.NTFY_TOKEN || ""
   };
 }
 
@@ -37,6 +40,14 @@ export function validateConfig(config) {
 
   if (!Number.isFinite(config.checkIntervalMinutes) || config.checkIntervalMinutes < 1) {
     errors.push("CHECK_INTERVAL_MINUTES must be at least 1.");
+  }
+
+  if (config.ntfyTopic) {
+    try {
+      new URL(config.ntfyServer);
+    } catch {
+      errors.push("NTFY_SERVER must be a valid URL when NTFY_TOPIC is set.");
+    }
   }
 
   return errors;
@@ -153,21 +164,49 @@ export async function fetchCurrentUv(config, fetchImpl = fetch) {
 export async function sendNotification(notification, config, fetchImpl = fetch) {
   console.log(`[sunscreen-alert] ${notification.message}`);
 
-  if (!config.webhookUrl) {
-    return { deliveredTo: ["console"] };
+  const deliveredTo = ["console"];
+
+  if (config.ntfyTopic) {
+    const headers = { "content-type": "application/json" };
+
+    if (config.ntfyToken) {
+      headers.authorization = `Bearer ${config.ntfyToken}`;
+    }
+
+    const response = await fetchImpl(config.ntfyServer || "https://ntfy.sh/", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        topic: config.ntfyTopic,
+        title: "Sunscreen reminder",
+        message: notification.message,
+        priority: 4,
+        tags: ["sunny"]
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`ntfy notification failed with HTTP ${response.status}.`);
+    }
+
+    deliveredTo.push("ntfy");
   }
 
-  const response = await fetchImpl(config.webhookUrl, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(notification)
-  });
+  if (config.webhookUrl) {
+    const response = await fetchImpl(config.webhookUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(notification)
+    });
 
-  if (!response.ok) {
-    throw new Error(`Webhook notification failed with HTTP ${response.status}.`);
+    if (!response.ok) {
+      throw new Error(`Webhook notification failed with HTTP ${response.status}.`);
+    }
+
+    deliveredTo.push("webhook");
   }
 
-  return { deliveredTo: ["console", "webhook"] };
+  return { deliveredTo };
 }
 
 export async function checkUvAndNotify(config, state = {}, fetchImpl = fetch) {
@@ -215,3 +254,4 @@ export async function checkUvAndNotify(config, state = {}, fetchImpl = fetch) {
   result.notified = true;
   return result;
 }
+
